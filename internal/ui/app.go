@@ -43,6 +43,9 @@ type AppModel struct {
 	repoRoot      string
 	cfg           *config.Config
 	agents        []config.AgentAction
+	// configWarning describes config problems found at startup. Unlike
+	// statusMsg it is never overwritten, so it stays visible for the session.
+	configWarning string
 }
 
 func NewAppModel(issueSvc *service.IssueService, repoSvc *service.RepoService, projectSvc *service.ProjectService, projectNumber int, repoRoot string, cfg *config.Config) AppModel {
@@ -63,7 +66,7 @@ func NewAppModel(issueSvc *service.IssueService, repoSvc *service.RepoService, p
 		m.agents, warnings = agent.Validate(cfg.Agents)
 		m.agents, warnings = dropReservedAgentKeys(m.agents, warnings)
 		if len(warnings) > 0 {
-			m.statusMsg = "Config: " + strings.Join(warnings, "; ")
+			m.configWarning = "Warning: " + strings.Join(warnings, "; ")
 		}
 	}
 	m.help = NewHelpModel(m.agents)
@@ -102,8 +105,13 @@ func (m AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
-		m.board.SetSize(msg.Width, msg.Height-2)
-		m.detail.SetSize(msg.Width, msg.Height-2)
+		contentHeight := msg.Height - 2
+		if m.configWarning != "" {
+			// Reserve the line used by the warning bar.
+			contentHeight--
+		}
+		m.board.SetSize(msg.Width, contentHeight)
+		m.detail.SetSize(msg.Width, contentHeight)
 		return m, nil
 
 	case tea.KeyPressMsg:
@@ -650,7 +658,13 @@ func (m AppModel) View() tea.View {
 		),
 	)
 
-	view := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, content, statusBar))
+	rows := []string{content}
+	if m.configWarning != "" {
+		rows = append(rows, warningBarStyle.MaxWidth(m.width).Render(m.configWarning))
+	}
+	rows = append(rows, statusBar)
+
+	view := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, rows...))
 	view.AltScreen = true
 	return view
 }

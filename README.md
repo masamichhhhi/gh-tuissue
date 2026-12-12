@@ -126,7 +126,8 @@ Add an `agents` list to `.gh-tuissue.json` in the repository root:
 ```
 
 - `key`: a single character. Uppercase letters mean `Shift+<letter>`. Built-in keys are reserved
-  and a colliding action is skipped with a warning in the status bar.
+  and a colliding action is skipped. Skipped actions are listed in a `Warning:` line above the
+  status bar that stays visible for the whole session.
 - `skill`: the slash command to run, with or without the leading `/`.
 - `label`: optional text for the help view.
 - `args`: optional argument template. Supports `{{number}}`, `{{title}}` and `{{url}}`.

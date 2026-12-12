@@ -439,8 +439,43 @@ func TestAppModel_AgentActions_ValidatedAndReservedSkipped(t *testing.T) {
 	if len(app.agents) != 1 || app.agents[0].Skill != "ticket_resolve" {
 		t.Fatalf("agents = %+v, want only ticket_resolve", app.agents)
 	}
-	if !strings.Contains(app.statusMsg, "built-in key") || !strings.Contains(app.statusMsg, "single character") {
-		t.Errorf("statusMsg = %q, want both config warnings", app.statusMsg)
+	if !strings.HasPrefix(app.configWarning, "Warning: ") {
+		t.Errorf("configWarning = %q, want prefix %q", app.configWarning, "Warning: ")
+	}
+	if !strings.Contains(app.configWarning, "built-in key") || !strings.Contains(app.configWarning, "single character") {
+		t.Errorf("configWarning = %q, want both config warnings", app.configWarning)
+	}
+	if app.statusMsg != "" {
+		t.Errorf("statusMsg = %q, want config warnings kept out of the status message", app.statusMsg)
+	}
+}
+
+func TestAppModel_ConfigWarning_StaysVisibleAfterLoad(t *testing.T) {
+	cfg := &config.Config{Agents: []config.AgentAction{{Key: "n", Skill: "collides_with_new_issue"}}}
+	app := NewAppModel(nil, nil, nil, 1, "", cfg)
+
+	updated, _ := app.Update(tea.WindowSizeMsg{Width: 200, Height: 30})
+	updated, _ = updated.(AppModel).Update(projectDataMsg{info: sampleProjectInfo(), items: sampleProjectItems()})
+	appModel := updated.(AppModel)
+
+	if !strings.Contains(appModel.statusMsg, "items loaded") {
+		t.Fatalf("statusMsg = %q, want the load message", appModel.statusMsg)
+	}
+	view := appModel.View().Content
+	if !strings.Contains(view, "Warning: ") || !strings.Contains(view, "built-in key") {
+		t.Errorf("view does not show the config warning after load:\n%s", view)
+	}
+}
+
+func TestAppModel_ConfigWarning_ReservesLine(t *testing.T) {
+	plain := NewAppModel(nil, nil, nil, 1, "", nil)
+	warned := NewAppModel(nil, nil, nil, 1, "", &config.Config{Agents: []config.AgentAction{{Key: "xy", Skill: "bad_key"}}})
+
+	size := tea.WindowSizeMsg{Width: 120, Height: 30}
+	p, _ := plain.Update(size)
+	w, _ := warned.Update(size)
+	if got, want := w.(AppModel).board.height, p.(AppModel).board.height-1; got != want {
+		t.Errorf("board height with warning = %d, want %d", got, want)
 	}
 }
 
