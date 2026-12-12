@@ -18,7 +18,7 @@ User-facing docs live in `README.md`; contributor docs in `CONTRIBUTING.md`.
 
 ## Development
 
-- Go `1.25.0` or newer, and an authenticated `gh` CLI
+- Go `1.26.0` or newer, and an authenticated `gh` CLI
 - Build: `go build ./...`
 - Test: `go test ./...`
 - Run from source: `go run . --repo owner/name --project 1`
