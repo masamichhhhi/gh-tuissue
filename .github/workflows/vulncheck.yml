@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 0 * * 1" # every Monday 09:00 JST
+    - cron: "0 0 * * *" # every day 09:00 JST
 
 permissions:
   contents: read
