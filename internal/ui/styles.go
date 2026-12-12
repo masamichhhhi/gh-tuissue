@@ -12,6 +12,11 @@ var (
 			Background(lipgloss.Color("236")).
 			Padding(0, 1)
 
+	warningBarStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("214")).
+			Bold(true).
+			Padding(0, 1)
+
 	errorStyle = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("196")).
 			Bold(true)
