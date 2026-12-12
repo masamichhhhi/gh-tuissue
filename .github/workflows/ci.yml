@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -17,11 +19,14 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Check go.mod tidy
+        run: go mod tidy -diff
+
       - name: Go vet
         run: go vet ./...
 
       - name: Go test
-        run: go test ./...
+        run: go test -race ./...
 
       - name: Go build
         run: go build ./...
@@ -29,4 +34,4 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v8
         with:
-          version: latest
+          version: v2.16.0
