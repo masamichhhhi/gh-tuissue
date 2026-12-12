@@ -13,7 +13,7 @@ Thanks for your interest in improving `gh-tuissue`.
 
 ### Prerequisites
 
-- Go `1.25.0` or newer
+- Go `1.26.0` or newer
 - GitHub CLI (`gh`) authenticated against GitHub
 
 ### Getting started
